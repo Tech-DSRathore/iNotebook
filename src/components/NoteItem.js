@@ -55,7 +55,7 @@ const NoteItem = (props) => {
           <div className="small text-body-secondary mb-2">
           <div className="small"><i>{formatDate(created)}</i></div>
             {wasUpdated && (
-              <div className="text-primary">✏️ Updated: {formatDate(note.updatedAt)}</div>
+              <div>Updated: {formatDate(note.updatedAt)}</div>
             )}
           </div>
 
