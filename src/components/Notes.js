@@ -16,6 +16,10 @@ const Notes = () => {
     id: "", etitle: "", edescription: "", etag: "", eimportant: false,
   });
 
+  // 🆕 1: search + tag filter state
+  const [search, setSearch] = useState("");
+  const [selectedTag, setSelectedTag] = useState("All");
+
   const updateNote = (currentNote) => {
     ref.current.click();
     setNote({
@@ -43,6 +47,18 @@ const Notes = () => {
       Number(!!b.important) - Number(!!a.important) ||
       new Date(b.date) - new Date(a.date)
   );
+
+  // 🆕 2: unique tags for the dropdown + filtered list
+  const tags = ["All", ...new Set(notes.map((n) => n.tag || "General"))];
+
+  const filteredNotes = sortedNotes.filter((n) => {
+    const text = search.toLowerCase();
+    const matchesSearch =
+      n.title.toLowerCase().includes(text) ||
+      n.description.toLowerCase().includes(text);
+    const matchesTag = selectedTag === "All" || (n.tag || "General") === selectedTag;
+    return matchesSearch && matchesTag;
+  });
 
   return (
     <>
@@ -100,10 +116,36 @@ const Notes = () => {
 
       <div className="row my-3">
         <h2>Your Notes</h2>
+
+        {/* 🆕 3: search box + tag dropdown */}
+        <div className="d-flex flex-wrap gap-2 my-2">
+          <input
+            type="text"
+            className="form-control"
+            style={{ maxWidth: "350px" }}
+            placeholder="🔍 Search notes..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          <select
+            className="form-select"
+            style={{ maxWidth: "200px" }}
+            value={selectedTag}
+            onChange={(e) => setSelectedTag(e.target.value)}
+          >
+            {tags.map((tag) => (
+              <option key={tag} value={tag}>{tag}</option>
+            ))}
+          </select>
+        </div>
+
         <div className="container">
           {notes.length === 0 && "No notes to display"}
+          {notes.length > 0 && filteredNotes.length === 0 && "No notes match your search"}
         </div>
-        {sortedNotes.map((note) => (
+
+        {/* changed: sortedNotes.map → filteredNotes.map */}
+        {filteredNotes.map((note) => (
           <NoteItem key={note._id} note={note} updateNote={updateNote} />
         ))}
       </div>
