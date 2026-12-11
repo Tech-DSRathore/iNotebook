@@ -7,7 +7,8 @@ const { body, validationResult } = require('express-validator');
 // ROUTE 1: Get all notes of the logged-in user using: GET "/api/notes/fetchallnotes". Login required
 router.get('/fetchallnotes', fetchuser, async (req, res) => {
   try {
-    const notes = await Note.find({ user: req.user.id });
+    // ⭐ NEW: important notes first, then newest first
+    const notes = await Note.find({ user: req.user.id }).sort({ important: -1, date: -1 });
     res.json(notes);
   } catch (error) {
     console.error(error.message);
@@ -26,11 +27,12 @@ router.post('/addnote', fetchuser, [
   }
 
   try {
-    const { title, description, tag } = req.body;
+    const { title, description, tag, important } = req.body;   // ⭐ NEW: important
     const note = new Note({
       title,
       description,
       tag,
+      important: important === true,                            // ⭐ NEW
       user: req.user.id,
     });
     const savedNote = await note.save();
@@ -43,13 +45,14 @@ router.post('/addnote', fetchuser, [
 
 // ROUTE 3: Update an existing note using: PUT "/api/notes/updatenote/:id". Login required
 router.put('/updatenote/:id', fetchuser, async (req, res) => {
-  const { title, description, tag } = req.body;
+  const { title, description, tag, important } = req.body;     // ⭐ NEW: important
   try {
     // Build an object with only the fields that were sent
     const newNote = {};
     if (title) newNote.title = title;
     if (description) newNote.description = description;
     if (tag) newNote.tag = tag;
+    if (typeof important === "boolean") newNote.important = important;   // ⭐ NEW
 
     // Find the note to update
     let note = await Note.findById(req.params.id);

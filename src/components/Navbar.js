@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 
-export default function Navbar() {
+export default function Navbar({ mode, toggleMode }) {
   const location = useLocation();
   const navigate = useNavigate();
   const isLoggedIn = !!localStorage.getItem('token');
@@ -12,7 +12,7 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="navbar navbar-expand-lg navbar-dark bg-dark">
+    <nav className="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
       <div className="container-fluid">
         <Link className="navbar-brand" to="/">iNotebook</Link>
         <button className="navbar-toggler" type="button"
@@ -28,6 +28,15 @@ export default function Navbar() {
               <Link className={`nav-link ${location.pathname === '/about' ? 'active' : ''}`} to="/about">About</Link>
             </li>
           </ul>
+
+          {/* Dark mode switch */}
+          <div className="form-check form-switch text-light me-3 mb-2 mb-lg-0">
+            <input className="form-check-input" type="checkbox" role="switch"
+              id="themeSwitch" checked={mode === 'dark'} onChange={toggleMode} />
+            <label className="form-check-label" htmlFor="themeSwitch">
+              {mode === 'dark' ? 'Dark' : 'Light'}
+            </label>
+          </div>
 
           {isLoggedIn ? (
             <button className="btn btn-outline-light" onClick={handleLogout}>Logout</button>

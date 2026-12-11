@@ -1,49 +1,79 @@
-import { useState } from 'react';
-import NoteContext from './noteContext';
-
-const host = "http://localhost:5000";
+import { useState } from "react";
+import NoteContext from "./noteContext";
 
 const NoteState = (props) => {
+  const host = "http://localhost:5000";
   const [notes, setNotes] = useState([]);
 
-  // Get all notes of the logged-in user
+  // Get all notes
   const getNotes = async () => {
-    const response = await fetch(`${host}/api/notes/fetchallnotes`, {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        "auth-token": localStorage.getItem('token'),
-      },
-    });
-    const json = await response.json();
-    if (response.ok) {
+    try {
+      const response = await fetch(`${host}/api/notes/fetchallnotes`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          "auth-token": localStorage.getItem("token"),
+        },
+      });
+      if (!response.ok) return;
+      const json = await response.json();
       setNotes(json);
-    } else {
-      console.error(json);
+    } catch (error) {
+      console.error("Could not fetch notes:", error.message);
     }
   };
 
   // Add a note
-  const addNote = async (title, description, tag) => {
+  const addNote = async (title, description, tag, important) => {
     const response = await fetch(`${host}/api/notes/addnote`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "auth-token": localStorage.getItem('token'),
+        "auth-token": localStorage.getItem("token"),
       },
-      body: JSON.stringify({ title, description, tag }),
+      body: JSON.stringify({ title, description, tag, important }),
     });
-    const json = await response.json();
-    if (response.ok) {
-      setNotes(notes.concat(json));   // show it ONLY if the server saved it
-    } else {
-      console.error(json);
-      alert("Note was not saved. Check the console for the reason.");
-    }
+    if (!response.ok) return;
+    const note = await response.json();
+    setNotes(notes.concat(note));
+  };
+
+  // Delete a note
+  const deleteNote = async (id) => {
+    const response = await fetch(`${host}/api/notes/deletenote/${id}`, {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+        "auth-token": localStorage.getItem("token"),
+      },
+    });
+    if (!response.ok) return;
+    setNotes(notes.filter((note) => note._id !== id));
+  };
+
+  // Edit a note (also used for the ⭐ toggle)
+  const editNote = async (id, title, description, tag, important) => {
+    const response = await fetch(`${host}/api/notes/updatenote/${id}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        "auth-token": localStorage.getItem("token"),
+      },
+      body: JSON.stringify({ title, description, tag, important }),
+    });
+    if (!response.ok) return;
+
+    setNotes(
+      notes.map((note) =>
+        note._id === id
+          ? { ...note, title, description, tag, important }
+          : note
+      )
+    );
   };
 
   return (
-    <NoteContext.Provider value={{ notes, getNotes, addNote }}>
+    <NoteContext.Provider value={{ notes, getNotes, addNote, deleteNote, editNote }}>
       {props.children}
     </NoteContext.Provider>
   );
