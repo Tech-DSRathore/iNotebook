@@ -17,22 +17,6 @@ A full-stack **MERN** notes app with JWT authentication, important-note pinning,
 
 ---
 
-## 📸 Screenshots
-
-| Light mode | Dark mode |
-|---|---|
-| ![Home - light mode](screenshots/home-light.png) | ![Home - dark mode](screenshots/home-dark.png) |
-
-| Important notes + search | Edit note |
-|---|---|
-| ![Important notes and search](screenshots/important-search.png) | ![Edit note modal](screenshots/edit-modal.png) |
-
-| Login | Sign up |
-|---|---|
-| ![Login page](screenshots/login.png) | ![Signup page](screenshots/signup.png) |
-
----
-
 ## ✨ Features
 
 ### 🔐 Authentication & security
