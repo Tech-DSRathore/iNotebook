@@ -51,6 +51,7 @@ const NoteState = (props) => {const host = process.env.REACT_APP_API_URL || "htt
   };
 
   // Edit a note (also used for the ⭐ toggle)
+  // Edit a note (also used for the ⭐ toggle)
   const editNote = async (id, title, description, tag, important) => {
     const response = await fetch(`${host}/api/notes/updatenote/${id}`, {
       method: "PUT",
@@ -62,12 +63,9 @@ const NoteState = (props) => {const host = process.env.REACT_APP_API_URL || "htt
     });
     if (!response.ok) return;
 
+    const json = await response.json();
     setNotes(
-      notes.map((note) =>
-        note._id === id
-          ? { ...note, title, description, tag, important }
-          : note
-      )
+      notes.map((note) => (note._id === id ? json.note : note))
     );
   };
 

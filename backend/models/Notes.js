@@ -26,6 +26,6 @@ const NotesSchema = new Schema({
     type: Date,
     default: Date.now
   }
-});
+}, { timestamps: true });   // 🆕 adds createdAt and updatedAt automatically
 
 module.exports = mongoose.model('notes', NotesSchema);
