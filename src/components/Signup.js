@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 
-const host = "http://localhost:5000";
+const host = process.env.REACT_APP_API_URL || "http://localhost:5000";
 
 export default function Signup() {
   const [credentials, setCredentials] = useState({ name: "", email: "", password: "", cpassword: "" });
