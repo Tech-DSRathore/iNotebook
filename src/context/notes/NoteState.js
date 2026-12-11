@@ -1,8 +1,7 @@
 import { useState } from "react";
 import NoteContext from "./noteContext";
 
-const NoteState = (props) => {
-  const host = "http://localhost:5000";
+const NoteState = (props) => {const host = process.env.REACT_APP_API_URL || "http://localhost:5000";
   const [notes, setNotes] = useState([]);
 
   // Get all notes
